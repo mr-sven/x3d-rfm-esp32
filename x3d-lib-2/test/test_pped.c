@@ -125,7 +125,6 @@ void test_x3d_pped_register_resp()
     x3d_write_le_u32(0x04030201, reg_data.reg_payload, 2);
     uint8_t buffer[64];
     x3d_pped_register_resp(buffer, &ctx, &reg_data);
-    // printCharInHexadecimal(buffer, buffer[0]);
 
     assert(ctx.msg_no == 1);
     assert(ctx.magic_id == 1);

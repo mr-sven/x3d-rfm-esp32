@@ -47,7 +47,7 @@ typedef struct __attribute__((__packed__))
         };
         uint32_t device_id_u;
     };
-
+    uint8_t status[3];
 } x3d_msg_header_t;
 
 typedef struct

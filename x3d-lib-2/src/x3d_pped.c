@@ -15,7 +15,6 @@
 #include "x3d_proto.h"
 #include "x3d_pped.h"
 
-#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -29,8 +28,7 @@ void x3d_pped_pairing_req(uint8_t *buffer, x3d_context_t *ctx)
 {
     x3d_msg_t *msg = x3d_proto_init_message(X3D_PPED_MSG_TYPE_PAIR, ctx->device_id, X3D_PPED_NET_REQ);
 
-    uint8_t header[] = {0x98, 0x00};
-    x3d_proto_prepare_message_header(msg, &ctx->msg_no, X3D_HEADER_FLAG_NONE, 0x85, header, sizeof(header), &ctx->magic_id);
+    x3d_proto_prepare_message_header(msg, &ctx->msg_no, X3D_HEADER_FLAG_NONE, X3D_HEADER_STATUS_0_PAIR, 0x98, 0x00, NULL, 0, &ctx->magic_id);
 
     msg->payload_length                 = 5;
     msg->payload[X3D_PAYLOAD_IDX_RETRY] = 0x30 | (X3D_RETRY_MASK & 2);
@@ -52,14 +50,15 @@ int x3d_pped_parse_pairing_req(uint8_t *buffer, uint32_t *peer_device_id, uint8_
     if (msg->msg_header.msg_type != X3D_PPED_MSG_TYPE_PAIR ||
             msg->msg_header.net != X3D_PPED_NET_REQ ||
             msg->payload_length != 5 ||
-            msg->header_payload_length != 5)
+            msg->header_payload_length != 2)
     {
         free(msg);
         return -2;
     }
 
-    if (msg->header_payload[0] != 0x85 ||
-            msg->header_payload[1] != 0x98 ||
+    if (msg->msg_header.status[0] != X3D_HEADER_STATUS_0_PAIR ||
+            msg->msg_header.status[1] != 0x98 ||
+            msg->msg_header.status[2] != 0x00 ||
             msg->payload[1] != 1)
     {
         free(msg);
@@ -82,8 +81,7 @@ void x3d_pped_pairing_resp(uint8_t *buffer, x3d_context_t *ctx, uint32_t peer_de
 {
     x3d_msg_t *msg = x3d_proto_init_message(X3D_PPED_MSG_TYPE_PAIR, ctx->device_id, X3D_PPED_NET_RESP);
 
-    uint8_t header[] = {0x98, 0x00};
-    x3d_proto_prepare_message_header(msg, &ctx->msg_no, X3D_HEADER_FLAG_NONE, 0x85, header, sizeof(header), &ctx->magic_id);
+    x3d_proto_prepare_message_header(msg, &ctx->msg_no, X3D_HEADER_FLAG_NONE, X3D_HEADER_STATUS_0_PAIR, 0x98, 0x00, NULL, 0, &ctx->magic_id);
 
     msg->payload_length                 = 5;
     msg->payload[X3D_PAYLOAD_IDX_RETRY] = 0x30 | 0x08 | (X3D_RETRY_MASK & 2);
@@ -105,14 +103,15 @@ int x3d_pped_parse_pairing_resp(uint8_t *buffer, x3d_context_t *ctx, uint32_t *p
     if (msg->msg_header.msg_type != X3D_PPED_MSG_TYPE_PAIR ||
             msg->msg_header.net != X3D_PPED_NET_RESP ||
             msg->payload_length != 5 ||
-            msg->header_payload_length != 5)
+            msg->header_payload_length != 2)
     {
         free(msg);
         return -2;
     }
 
-    if (msg->header_payload[0] != 0x85 ||
-            msg->header_payload[1] != 0x98 ||
+    if (msg->msg_header.status[0] != X3D_HEADER_STATUS_0_PAIR ||
+            msg->msg_header.status[1] != 0x98 ||
+            msg->msg_header.status[2] != 0x00 ||
             msg->payload[1] != 5)
     {
         free(msg);
@@ -143,8 +142,7 @@ void x3d_pped_register_req(uint8_t *buffer, x3d_context_t *ctx, x3d_pped_registe
 {
     x3d_msg_t *msg = x3d_proto_init_message(X3D_PPED_MSG_TYPE_REGISTER, ctx->device_id, X3D_PPED_NET_REQ);
 
-    uint8_t header[] = {0x98, 0x00};
-    x3d_proto_prepare_message_header(msg, &ctx->msg_no, X3D_HEADER_FLAG_NONE, 0x05, header, sizeof(header), &ctx->magic_id);
+    x3d_proto_prepare_message_header(msg, &ctx->msg_no, X3D_HEADER_FLAG_NONE, X3D_HEADER_STATUS_0_5, 0x98, 0x00, NULL, 0, &ctx->magic_id);
 
     msg->payload_length = 7 + reg_data->reg_payload_length;
 
@@ -170,14 +168,15 @@ int x3d_pped_parse_register_req(uint8_t *buffer, x3d_context_t *ctx, x3d_pped_re
     if (msg->msg_header.msg_type != X3D_PPED_MSG_TYPE_REGISTER ||
             msg->msg_header.net != X3D_PPED_NET_REQ ||
             msg->payload_length < 7 ||
-            msg->header_payload_length != 5)
+            msg->header_payload_length != 2)
     {
         free(msg);
         return -2;
     }
 
-    if (msg->header_payload[0] != 0x05 ||
-            msg->header_payload[1] != 0x98 ||
+    if (msg->msg_header.status[0] != X3D_HEADER_STATUS_0_5 ||
+            msg->msg_header.status[1] != 0x98 ||
+            msg->msg_header.status[2] != 0x00 ||
             msg->payload[1] != 0)
     {
         free(msg);
@@ -219,8 +218,7 @@ void x3d_pped_register_resp(uint8_t *buffer, x3d_context_t *ctx, x3d_pped_regist
 {
     x3d_msg_t *msg = x3d_proto_init_message(X3D_PPED_MSG_TYPE_REGISTER, ctx->device_id, X3D_PPED_NET_RESP);
 
-    uint8_t header[] = {0x98, 0x00};
-    x3d_proto_prepare_message_header(msg, &ctx->msg_no, X3D_HEADER_FLAG_NONE, 0x05, header, sizeof(header), &ctx->magic_id);
+    x3d_proto_prepare_message_header(msg, &ctx->msg_no, X3D_HEADER_FLAG_NONE, X3D_HEADER_STATUS_0_5, 0x98, 0x00, NULL, 0, &ctx->magic_id);
 
     msg->payload_length                 = 7 + reg_data->reg_payload_length;
     msg->payload[X3D_PAYLOAD_IDX_RETRY] = 0x30 | 0x08 | (X3D_RETRY_MASK & 2);
@@ -245,14 +243,15 @@ int x3d_pped_parse_register_resp(uint8_t *buffer, x3d_context_t *ctx, x3d_pped_r
     if (msg->msg_header.msg_type != X3D_PPED_MSG_TYPE_REGISTER ||
             msg->msg_header.net != X3D_PPED_NET_RESP ||
             msg->payload_length < 7 ||
-            msg->header_payload_length != 5)
+            msg->header_payload_length != 2)
     {
         free(msg);
         return -2;
     }
 
-    if (msg->header_payload[0] != 0x05 ||
-            msg->header_payload[1] != 0x98 ||
+    if (msg->msg_header.status[0] != X3D_HEADER_STATUS_0_5 ||
+            msg->msg_header.status[1] != 0x98 ||
+            msg->msg_header.status[2] != 0x00 ||
             msg->payload[1] != 0)
     {
         free(msg);

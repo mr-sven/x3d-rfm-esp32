@@ -19,6 +19,11 @@ x3d_msg_t *test_x3d_proto_init_message(void)
     assert(msg->msg_header.head_len_u == 0);
     assert(msg->msg_header.device_id == 0x123456);
     assert(msg->msg_header.net == 2);
+    assert(msg->msg_header.status[0] == 0);
+    assert(msg->msg_header.status[1] == 0);
+    assert(msg->msg_header.status[2] == 0);
+    assert(msg->msg_header.net == 2);
+    assert(msg->msg_header.net == 2);
     assert(msg->header_payload_length == 0);
     assert(msg->payload_length == 0);
     assert(msg->header_magic == 0);
@@ -30,14 +35,16 @@ x3d_msg_t *test_x3d_proto_prepare_message_header_no_payload_no_magic(void)
     x3d_msg_t *msg = test_x3d_proto_init_message();
 
     uint8_t msg_no = 255; // test rollover
-    x3d_proto_prepare_message_header(msg, &msg_no, 1, 0x85, NULL, 0, NULL);
+    x3d_proto_prepare_message_header(msg, &msg_no, X3D_HEADER_FLAG_NO_RESPONSE, X3D_HEADER_STATUS_0_PAIR, 0x98, 0x00, NULL, 0, NULL);
 
     assert(msg_no == 1);
     assert(msg->msg_header.msg_no == 1);
-    assert(msg->msg_header.head_flags == 1);
-    assert(msg->header_payload_length == 1);
-    assert(msg->header_payload[0] == 0x85);
-    assert(msg->msg_header.head_len == 8);
+    assert(msg->msg_header.head_flags == X3D_HEADER_FLAG_NO_RESPONSE);
+    assert(msg->msg_header.status[0] == X3D_HEADER_STATUS_0_PAIR);
+    assert(msg->msg_header.status[1] == 0x98);
+    assert(msg->msg_header.status[2] == 0x00);
+    assert(msg->header_payload_length == 0);
+    assert(msg->msg_header.head_len == 10);
     return msg;
 }
 
@@ -46,17 +53,19 @@ x3d_msg_t *test_x3d_proto_prepare_message_header_no_magic()
     x3d_msg_t *msg = test_x3d_proto_init_message();
 
     uint8_t msg_no   = 255; // test rollover
-    uint8_t header[] = {0x98, 0x00};
-    x3d_proto_prepare_message_header(msg, &msg_no, 1, 0x85, header, sizeof(header), NULL);
+    uint8_t header[] = {0x01, 0x02};
+    x3d_proto_prepare_message_header(msg, &msg_no, X3D_HEADER_FLAG_NO_RESPONSE, X3D_HEADER_STATUS_0_PAIR, 0x98, 0x00, header, sizeof(header), NULL);
 
     assert(msg_no == 1);
     assert(msg->msg_header.msg_no == 1);
-    assert(msg->msg_header.head_flags == 1);
-    assert(msg->header_payload_length == 3);
-    assert(msg->header_payload[0] == 0x85);
-    assert(msg->header_payload[1] == 0x98);
-    assert(msg->header_payload[2] == 0x00);
-    assert(msg->msg_header.head_len == 10);
+    assert(msg->msg_header.head_flags == X3D_HEADER_FLAG_NO_RESPONSE);
+    assert(msg->msg_header.status[0] == X3D_HEADER_STATUS_0_PAIR);
+    assert(msg->msg_header.status[1] == 0x98);
+    assert(msg->msg_header.status[2] == 0x00);
+    assert(msg->header_payload_length == 2);
+    assert(msg->header_payload[0] == 0x01);
+    assert(msg->header_payload[1] == 0x02);
+    assert(msg->msg_header.head_len == 12);
     return msg;
 }
 
@@ -66,18 +75,20 @@ x3d_msg_t *test_x3d_proto_prepare_message_header_no_payload(void)
 
     uint8_t msg_no    = 255;   // test rollover
     uint16_t magic_id = 65535; // test rollover
-    x3d_proto_prepare_message_header(msg, &msg_no, 1, 0x85, NULL, 0, &magic_id);
+    x3d_proto_prepare_message_header(msg, &msg_no, X3D_HEADER_FLAG_NO_RESPONSE, X3D_HEADER_STATUS_0_PAIR, 0x98, 0x00, NULL, 0, &magic_id);
 
     assert(msg_no == 1);
     assert(magic_id == 1);
     assert(msg->msg_header.msg_no == 1);
-    assert(msg->msg_header.head_flags == 1);
+    assert(msg->msg_header.head_flags == X3D_HEADER_FLAG_NO_RESPONSE);
     assert(msg->header_magic == 1);
-    assert(msg->header_payload_length == 3);
-    assert(msg->header_payload[0] == 0x85);
+    assert(msg->msg_header.status[0] == X3D_HEADER_STATUS_0_PAIR);
+    assert(msg->msg_header.status[1] == 0x98);
+    assert(msg->msg_header.status[2] == 0x00);
+    assert(msg->header_payload_length == 2);
+    assert(msg->header_payload[0] == 0x00);
     assert(msg->header_payload[1] == 0x00);
-    assert(msg->header_payload[2] == 0x00);
-    assert(msg->msg_header.head_len == 10);
+    assert(msg->msg_header.head_len == 12);
     return msg;
 }
 
@@ -87,21 +98,21 @@ x3d_msg_t *test_x3d_proto_prepare_message_header(void)
 
     uint8_t msg_no    = 255;   // test rollover
     uint16_t magic_id = 65535; // test rollover
-    uint8_t header[]  = {0x98, 0x00};
-    x3d_proto_prepare_message_header(msg, &msg_no, 1, 0x85, header, sizeof(header), &magic_id);
+    uint8_t header[]  = {0x01, 0x02};
+    x3d_proto_prepare_message_header(msg, &msg_no, X3D_HEADER_FLAG_NO_RESPONSE, X3D_HEADER_STATUS_0_PAIR, 0x98, 0x00, header, sizeof(header), &magic_id);
 
     assert(msg_no == 1);
     assert(magic_id == 1);
     assert(msg->msg_header.msg_no == 1);
-    assert(msg->msg_header.head_flags == 1);
+    assert(msg->msg_header.head_flags == X3D_HEADER_FLAG_NO_RESPONSE);
     assert(msg->header_magic == 1);
-    assert(msg->header_payload_length == 5);
-    assert(msg->header_payload[0] == 0x85);
-    assert(msg->header_payload[1] == 0x98);
-    assert(msg->header_payload[2] == 0x00);
-    assert(msg->header_payload[3] == 0x00);
-    assert(msg->header_payload[4] == 0x00);
-    assert(msg->msg_header.head_len == 12);
+    assert(msg->msg_header.status[0] == X3D_HEADER_STATUS_0_PAIR);
+    assert(msg->msg_header.status[1] == 0x98);
+    assert(msg->msg_header.status[2] == 0x00);
+    assert(msg->header_payload_length == 4);
+    assert(msg->header_payload[0] == 0x01);
+    assert(msg->header_payload[1] == 0x02);
+    assert(msg->msg_header.head_len == 14);
     return msg;
 }
 
@@ -112,8 +123,7 @@ void test_x3d_proto_write_to_buffer_no_payload_no_header_payload_no_magic(void)
     uint8_t buffer[64];
     x3d_proto_write_to_buffer(buffer, msg);
     delete_msg(msg);
-
-    uint8_t test_result[] = {0x0E, 0xFF, 0x01, 0x01, 0x28, 0x56, 0x34, 0x12, 0x02, 0x85, 0xFE, 0xDD, 0x7D, 0xD3};
+    uint8_t test_result[] = {0x10, 0xFF, 0x01, 0x01, 0x2A, 0x56, 0x34, 0x12, 0x02, 0x85, 0x98, 0x00, 0xFE, 0x45, 0x0C, 0x4B};
     assert(memcmp(buffer, test_result, test_result[0]) == 0);
 }
 
@@ -125,7 +135,7 @@ void test_x3d_proto_write_to_buffer_no_payload_no_magic(void)
     x3d_proto_write_to_buffer(buffer, msg);
     delete_msg(msg);
 
-    uint8_t test_result[] = {0x10, 0xFF, 0x01, 0x01, 0x2A, 0x56, 0x34, 0x12, 0x02, 0x85, 0x98, 0x00, 0xFE, 0x45, 0x0C, 0x4B};
+    uint8_t test_result[] = {0x12, 0xFF, 0x01, 0x01, 0x2C, 0x56, 0x34, 0x12, 0x02, 0x85, 0x98, 0x00, 0x01, 0x02, 0xFE, 0x42, 0x7C, 0x43};
     assert(memcmp(buffer, test_result, test_result[0]) == 0);
 }
 
@@ -137,7 +147,7 @@ void test_x3d_proto_write_to_buffer_no_payload_no_header_payload(void)
     x3d_proto_write_to_buffer(buffer, msg);
     delete_msg(msg);
 
-    uint8_t test_result[] = {0x10, 0xFF, 0x01, 0x01, 0x2A, 0x56, 0x34, 0x12, 0x02, 0x85, 0x8C, 0xFE, 0xFD, 0x53, 0x02, 0xEA};
+    uint8_t test_result[] = {0x12, 0xFF, 0x01, 0x01, 0x2C, 0x56, 0x34, 0x12, 0x02, 0x85, 0x98, 0x00, 0x8C, 0xFE, 0xFC, 0xBB, 0x16, 0x9A};
     assert(memcmp(buffer, test_result, test_result[0]) == 0);
 }
 
@@ -149,7 +159,7 @@ void test_x3d_proto_write_to_buffer_no_payload(void)
     x3d_proto_write_to_buffer(buffer, msg);
     delete_msg(msg);
 
-    uint8_t test_result[] = {0x12, 0xFF, 0x01, 0x01, 0x2C, 0x56, 0x34, 0x12, 0x02, 0x85, 0x98, 0x00, 0x8C, 0xFE, 0xFC, 0xBB, 0x16, 0x9A};
+    uint8_t test_result[] = {0x14, 0xFF, 0x01, 0x01, 0x2E, 0x56, 0x34, 0x12, 0x02, 0x85, 0x98, 0x00, 0x01, 0x02, 0x8C, 0xFE, 0xFC, 0xB8, 0x97, 0x49};
     assert(memcmp(buffer, test_result, test_result[0]) == 0);
 }
 
@@ -168,7 +178,7 @@ void test_x3d_proto_write_to_buffer(void)
     x3d_proto_write_to_buffer(buffer, msg);
     delete_msg(msg);
 
-    uint8_t test_result[] = {0x17, 0xFF, 0x01, 0x01, 0x2C, 0x56, 0x34, 0x12, 0x02, 0x85, 0x98, 0x00, 0x8C, 0xFE, 0xFC, 0xBB, 0x01, 0x02, 0x03, 0x04, 0x05, 0x57, 0xAE};
+    uint8_t test_result[] = {0x19, 0xFF, 0x01, 0x01, 0x2E, 0x56, 0x34, 0x12, 0x02, 0x85, 0x98, 0x00, 0x01, 0x02, 0x8C, 0xFE, 0xFC, 0xB8, 0x01, 0x02, 0x03, 0x04, 0x05, 0xA7, 0x80};
     assert(memcmp(buffer, test_result, test_result[0]) == 0);
 }
 

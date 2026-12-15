@@ -41,14 +41,14 @@ typedef struct
     uint8_t reg_payload[X3D_MAX_PPED_REG_PAYLOAD_SIZE]; // reg payload data
 } x3d_pped_register_t;
 
-typedef struct
+typedef struct __attribute__((__packed__))
 {
     union
     {
         struct
         {
             uint8_t month : 4;
-            uint8_t month_f : 4;
+            uint8_t weekday : 4;
         };
         uint8_t month_u; // register union
     };
@@ -59,7 +59,78 @@ typedef struct
     uint32_t hot_water;
     uint32_t outlets;
     uint32_t other;
-} x3d_pped_month_consumtion_detail_t;
+} x3d_pped_consumption_detail_t;
+
+typedef struct __attribute__((__packed__))
+{
+    uint8_t zero;
+    union
+    {
+        struct
+        {
+            uint8_t type : 3;
+            uint16_t offset : 8;
+            bool end : 1;
+            uint8_t unk : 4;
+        };
+        uint16_t register_u; // register union
+    };
+} x3d_pped_reg_ext_t;
+
+typedef struct __attribute__((__packed__))
+{
+    union
+    {
+        struct
+        {
+            uint8_t month : 4;
+            uint8_t weekday : 4;
+        };
+        uint8_t month_u; // register union
+    };
+    uint8_t day;
+    uint8_t year;
+    uint32_t values[8];
+} x3d_pped_consumption_total_t;
+
+typedef struct __attribute__((__packed__))
+{
+    union
+    {
+        struct
+        {
+            uint8_t month : 4;
+            uint8_t weekday : 4;
+        };
+        uint8_t month_u; // register union
+    };
+    uint8_t day;
+    uint8_t year;
+    uint32_t value;
+    uint32_t unk0;
+    uint16_t unk1;
+    uint8_t unk2;
+} x3d_pped_meter_t;
+
+typedef struct __attribute__((__packed__))
+{
+    union
+    {
+        struct
+        {
+            uint8_t month : 4;
+            uint8_t weekday : 4;
+        };
+        uint8_t month_u; // register union
+    };
+    uint8_t day;
+    uint8_t year;
+    uint16_t value1;
+    uint16_t value2;
+    uint16_t value3;
+    uint16_t value4;
+    uint16_t value5;
+} x3d_pped_current_t;
 
 /**
  * @brief Prepares X3D PPED pairing request.
