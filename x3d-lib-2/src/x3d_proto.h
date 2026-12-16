@@ -37,12 +37,14 @@ x3d_msg_t *x3d_proto_init_message(uint8_t msg_type, uint32_t device_id, uint8_t 
  * @param msg pointer to the message struct
  * @param msg_no pointer to number of the message, gets auto incremented
  * @param flags header flags
- * @param status header status
+ * @param status_0 header status 0
+ * @param status_1 header status 1
+ * @param status_2 header status 2
  * @param header_data pointer to extended header buffer
  * @param header_data_len size of the extended header
  * @param magic_id optional magic id, if NULL the message id is not added to header else it is auto incremented
  */
-void x3d_proto_prepare_message_header(x3d_msg_t *msg, uint8_t *msg_no, uint8_t flags, uint8_t status, uint8_t *header_data, int header_data_len, uint16_t *magic_id);
+void x3d_proto_prepare_message_header(x3d_msg_t *msg, uint8_t *msg_no, uint8_t flags, uint8_t status_0, uint8_t status_1, uint8_t status_2, uint8_t *header_data, int header_data_len, uint16_t *magic_id);
 
 /**
  * @brief Transfer message struct to buffer
