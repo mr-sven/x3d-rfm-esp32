@@ -38,3 +38,16 @@ value is only sent when the pause between two presses is long enough. A read of 
 ```
 
 The setpoint shown by the Tydom API follows within a few seconds (1.6 to 11 s measured).
+
+## Off / on with the `mode` key
+
+The `mode` key toggles the zone off / on (display `OFF` / `On`). Each toggle writes `16 41` = `3907`, then `16 31`:
+
+```
+04 0100 0000 0100 09 1641 0000 3907
+04 0100 0000 0100 09 1631 0000 ff01     off
+04 0100 0000 0100 09 1631 0000 ff00     on
+```
+
+The `16 41` answer read by the Tydom stays `0100`. The thermostat itself keeps no state: the receiver does,
+which is why it reads `16 01`, `16 41` and `16 11` each time a key wakes it up.

@@ -86,6 +86,56 @@ Zone 5, 14.0 °C (one empty data slot per lower zone):
 
 The thermostat display follows the new setpoint: when it is woken up, the thermostat reads `16 11` from its receiver.
 
+### Zone off / on from the app / API
+
+Off is a write of `16 31` with `ff 01`, on is `ff 00` (zone 5):
+
+```
+04 7f00 0000 2000 59 1631 0000 0000 0000 0000 0000 0000 ff01
+04 7f00 0000 2000 59 1631 0000 0000 0000 0000 0000 0000 ff00
+```
+
+While the zone is off, its `16 11` answer is `f521` (status flag `0x20`, the setpoint byte reads `f5`).
+After `ff 00` it is back to `<setpoint x 2> 00`: the receiver keeps the setpoint.
+
+### "Update" of a device in the app
+
+Reads `16 01` of the selected slot only (action `51`, target `2000`); the RF 4890 answers `0101`.
+The network parameters page of the app shows, for that receiver: protocol X3D, profile `thermic`, network 0,
+slot 5. So the network byte `0x80` of the Tydom Home frames is `0x80 | 0` (network 0).
+
+### Removing and adding a receiver in the app
+
+Removing the RF 4890 of zone 5 sends a reset of that slot (action `00`, register `e0 00`, no data slot), as in
+`x3d_set_unpair_device`:
+
+```
+04 7f00 0000 2000 00 e000 0000
+```
+
+The following polls use the transfer mask `5f00` (slot 5 left out).
+
+Adding it again (receiver button pressed 3 s, then "add RF 4890" in the app) is the pairing described in
+`x3d_rm.c`: message type `02`, header status `85 98 00` instead of `05 98 00`.
+
+```
+04 5f00 0000 1fff 05 00 0000 e0 0000000000000000     Tydom: open, slot 5, state e0
+45 5f00 2000 1fff 05 00 1af3 e0 0000000000000000     receiver (pass 4, slot 5), 0.7 s later: ack 2000 + token
+04 5f00 0000 1fff 05 00 1af3 e5 0000000000000000     Tydom: token sent back, state e5
+45 5f00 2000 1fff 05 00 1af3 e5 0000000000000000     receiver: confirmed
+```
+
+Differences with `x3d_rm_pair_req`: the slot byte has no `0x10` flag for this odd slot (5) although other devices
+are paired, and the payload is 20 bytes long (8 trailing zero bytes). Right after, the Tydom keeps pairing open on
+the next free slot (7, transfer `7f00`) for about 15 s (3 messages, nobody answers), then reads `16 01` of the new
+receiver (answer `0101`). The thermostat association is not affected. The receiver got the same slot, but the Tydom
+API exposes it as a new device (new id).
+
+### Anti-replay counter
+
+The magic ids of the Tydom Home and of the Tybox 5101 decode with `dec_magic_id` of x3d-lib-2 to a counter that
+increases by one for every new message of that device (copies keep the same value).
+
 ### Local API
 
 The room temperatures exposed by the local API change only once every 20 minutes, for all zones at the same
