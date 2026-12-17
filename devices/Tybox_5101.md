@@ -15,7 +15,8 @@ The thermostat sends its room temperature every 5 minutes, with a very stable pe
 
 Example: `05 98 08 00 64 07` = 0x0764 = 18.92 °C.
 
-The Tydom API values are exactly the last values sent this way.
+The receiver keeps the last value: the Tydom reads it from the receiver (register `15 11`) every 20 minutes,
+see [Tydom Home](Tydom_Home.md).
 
 ## Setpoint change with the buttons
 
