@@ -98,6 +98,49 @@ Off is a write of `16 31` with `ff 01`, on is `ff 00` (zone 5):
 While the zone is off, its `16 11` answer is `f521` (status flag `0x20`, the setpoint byte reads `f5`).
 After `ff 00` it is back to `<setpoint x 2> 00`: the receiver keeps the setpoint.
 
+### Timed setpoint (override) from the app
+
+Setting a setpoint "for 1 h" on zone 0 writes the setpoint with `0f` instead of `07`, then the duration in minutes
+to register `16 61` (little endian, `3c 00` = 60 min):
+
+```
+04 5f00 0000 0100 09 1631 0000 1a0f     13.0 °C, timed
+04 5f00 0000 0100 09 1661 0000 3c00     60 minutes
+```
+
+Right after each write, and then **every minute** while an override is running, the Tydom reads `16 61` of all
+zones. The value is counted down by the receiver itself (15.5 °C for 30 min: `1e00`, `1d00`, `1c00`, `1b00`,
+`1a00`, `1900`, one step per minute; the same values are read by a second controller).
+While the override runs, `16 11` answers `<setpoint x 2> 08` (status flag `0x08`).
+
+Changing the value during the override writes `16 31` = `<setpoint x 2> 0f` and `16 61` again.
+"Cancel the timer" in the app writes `16 61` = `ff ff` and `16 31` = `<setpoint x 2> 0f`: the override setpoint
+stays, without end (`16 11` keeps the `0x08` flag, `16 61` reads `ffff`). Removing a zone that had an override
+first wrote `16 61` = `00 00`.
+
+At the end of the override (last read `0100`, one minute later) the receiver goes back by itself to the previous
+setpoint (13.0 °C here): `16 11` reads `1a 00` again (flag `0x08` cleared). The Tydom writes nothing, it only stops
+reading `16 61`. So a timed override keeps working without the Tydom.
+
+### App buttons of a heating zone
+
+"Locate" sends a message of type `03` (not seen otherwise), twice about 1 s apart, with the zone number in the
+payload (`00` = zone 0, `04` = zone 4). The LED of the receiver blinks, it does not answer:
+
+```
+04 5f00 0000 00ff 00 04 e0ff     zone 0
+04 5f00 0000 00ff 04 04 e0ff     zone 4
+```
+
+"Association mode" writes `14 01` = `00 00` to the receiver of the zone, which then blinks in pairing mode, as
+if its button had been pressed for 3 s (seen twice, identical):
+
+```
+04 5f00 0000 0100 09 1401 0000 0000
+```
+
+"Anticipation" (on / off) sends nothing over the air: it is handled by the Tydom.
+
 ### "Update" of a device in the app
 
 Reads `16 01` of the selected slot only (action `51`, target `2000`); the RF 4890 answers `0101`.
