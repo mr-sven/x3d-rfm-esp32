@@ -2,7 +2,7 @@
 
 These observations cover seven roller shutters in one installation with a Tydom 1.0.
 The exact motor and receiver models are unknown. We first observed Tydom traffic,
-then tested an independently paired controller using a Heltec WiFi LoRa 32 V3.2
+then tested an independently paired controller using a Heltec WiFi LoRa 32 V3.4
 (ESP32-S3), an external RFM69HW and separate test firmware.
 
 ## Registers
