@@ -12,6 +12,10 @@ Here is a list of analyzed X3D devices. Support is very welcome.
 * [RF 4890](RF_4890.md) Floor heating receiver
 * [Tybox 5101](Tybox_5101.md) Room thermostat
 
+## Roller shutters
+
+* [X3D roller shutters](Roller_shutters.md)
+
 ## Multifrenchise devices
 
 * [RTU 101FS](RTU_101FS.md) Room thermostate
