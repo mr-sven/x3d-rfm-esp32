@@ -1,0 +1,9 @@
+{
+  "rm": {
+    "net": {
+      "4": ["thermic", "thermic", "thermic", "thermic", "thermic"],
+      "5": ["thermic", "thermic", "thermic", "thermic", "thermic"],
+      "6": []
+    }
+  }
+}

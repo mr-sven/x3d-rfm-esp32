@@ -1,0 +1,7 @@
+## IDF Component Manager Manifest File
+dependencies:
+    ## Required IDF version
+  idf:
+    version: '>=6.1.0'
+  espressif/cjson: ^1.7.19~2
+  espressif/mqtt: "^1.0.0"
