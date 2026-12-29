@@ -17,9 +17,9 @@ little-endian 16-bit word. Examples show the low byte first, in hex.
 | `14 01` | Write | Tydom wrote `00 00` to the selected, already paired shutter when entering [association mode](../X3D-Protocol.md#register-14-01). |
 
 The independent controller used `65` as the high byte for the nonzero requests
-below. In a separate test, `00 00` closed one shutter. An earlier capture on
-the gateway's internal serial link also showed `64 64` for opening. The meaning
-of the high byte is still unclear.
+below and `00 00` for closing. An earlier capture on the gateway's internal
+serial link also showed `64 64` for opening. The meaning of the high byte
+is still unclear.
 
 ## Matching a position to a shutter
 
@@ -57,3 +57,28 @@ but two separate group reads confirmed 100% without resending the command.
 
 The one-point difference was consistent across these seven partial movements.
 The sample is too small to justify adding a fixed offset to commands.
+
+## Group writes to `10 21`
+
+We closed and reopened four groups with the independent controller. Each
+movement took one write transaction for the whole group (five radio copies
+of the same request). We used `00 00` to close and `64 65` to open each
+selected slot.
+
+| Selected slots | Target mask | Action | Data words |
+| --- | --- | --- | --- |
+| 1 and 2 | `0x0006` | `29` | 3 |
+| 4 to 6 | `0x0070` | `69` | 7 |
+| 0 to 3 | `0x000f` | `39` | 4 |
+| 0 to 6 | `0x007f` | `69` | 7 |
+
+The highest selected slot determines the number of words. For example, to
+open slots 4 to 6 we sent four unused zero words followed by three `64 65`
+words. The mask selects which shutters act, even when every word is zero.
+
+After each of the eight writes, two consecutive reads of `10 11` agreed on
+the final positions. Every selected shutter reported 0% after closing and
+100% after reopening. Unselected shutters stayed at 100% in every read.
+During the seven-shutter close, one read already showed four shutters at
+0% while the other three still reported 31–32%. We did not measure start
+times.
