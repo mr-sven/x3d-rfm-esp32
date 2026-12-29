@@ -203,7 +203,7 @@ int x3d_rm_write_reg_single_req(uint8_t *buffer, x3d_context_t *ctx, x3d_rm_targ
     x3d_write_le_u16(target->transfer, msg->payload, X3D_RM_IDX_PAYLOAD_TRANSFER);
     x3d_write_le_u16(0, msg->payload, X3D_RM_IDX_PAYLOAD_TRANSFER_ACK);
     x3d_write_le_u16(target->target, msg->payload, X3D_RM_IDX_PAYLOAD_TARGET);
-    msg->payload[X3D_RM_IDX_PAYLOAD_ACTION]        = X3D_RM_ACTION_READ | ((max_target_bit << 4) & X3D_RM_ACTION_SLOT_MASK);
+    msg->payload[X3D_RM_IDX_PAYLOAD_ACTION]        = X3D_RM_ACTION_WRITE | ((max_target_bit << 4) & X3D_RM_ACTION_SLOT_MASK);
     msg->payload[X3D_RM_IDX_PAYLOAD_REGISTER_HIGH] = register_high;
     msg->payload[X3D_RM_IDX_PAYLOAD_REGISTER_LOW]  = register_low;
     int data_p                                     = x3d_write_le_u16(0, msg->payload, X3D_RM_IDX_PAYLOAD_TARGET_ACK);
